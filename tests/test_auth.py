@@ -119,3 +119,12 @@ def test_wrong_access_token_returns_401(api_client):
     api_client.credentials(HTTP_AUTHORIZATION='Bearer wrong')
     response = api_client.post('/api/v1/authors/', {})
     assert response.status_code == 401
+
+
+def test_login_limit_ignores_fake_ip(api_client, user):
+    data = {'username': 'reader', 'password': 'wrong'}
+    for number in range(5):
+        response = api_client.post(LOGIN_URL, data, HTTP_X_FORWARDED_FOR=f'203.0.113.{number}')
+        assert response.status_code == 401
+    response = api_client.post(LOGIN_URL, data, HTTP_X_FORWARDED_FOR='203.0.113.100')
+    assert response.status_code == 429
