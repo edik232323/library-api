@@ -5,6 +5,7 @@ from django.core.cache import cache
 from rest_framework.test import APIClient
 
 from catalog.models import Author, Book, Genre
+from config.celery import app
 from users.models import User
 
 
@@ -13,6 +14,11 @@ def clear_cache():
     cache.clear()
     yield
     cache.clear()
+
+
+@pytest.fixture(autouse=True)
+def run_tasks_without_worker():
+    app.conf.task_always_eager = True
 
 
 @pytest.fixture
