@@ -146,10 +146,10 @@ def test_delete_book(auth_client, book):
 
 
 def test_guest_cannot_change_data(api_client, author, book, book_data):
-    assert api_client.post('/api/v1/books/', book_data).status_code == 403
-    assert api_client.patch(f'/api/v1/books/{book.id}/', {'title': 'Тест'}).status_code == 403
-    assert api_client.delete(f'/api/v1/books/{book.id}/').status_code == 403
-    assert api_client.delete(f'/api/v1/authors/{author.id}/').status_code == 403
+    assert api_client.post('/api/v1/books/', book_data).status_code == 401
+    assert api_client.patch(f'/api/v1/books/{book.id}/', {'title': 'Тест'}).status_code == 401
+    assert api_client.delete(f'/api/v1/books/{book.id}/').status_code == 401
+    assert api_client.delete(f'/api/v1/authors/{author.id}/').status_code == 401
 
 
 def test_books_pagination(api_client, author, db):
