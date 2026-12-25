@@ -1,0 +1,61 @@
+services:
+  - type: web
+    runtime: docker
+    name: library-api
+    region: frankfurt
+    plan: free
+    dockerCommand: sh start.sh
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: 'False'
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: library-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: library-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: library-db
+          property: password
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: library-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: library-db
+          property: port
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: library-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: library-redis
+          property: connectionString
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+
+  - type: keyvalue
+    name: library-redis
+    region: frankfurt
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: library-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: '16'
+    ipAllowList: []
