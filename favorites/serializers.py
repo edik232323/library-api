@@ -1,8 +1,16 @@
 from rest_framework import serializers
 
-from catalog.serializers import BookSerializer
+from catalog.serializers import BookReadSerializer
 
 from .models import Favorite
+
+
+class FavoriteReadSerializer(serializers.ModelSerializer):
+    book = BookReadSerializer()
+
+    class Meta:
+        model = Favorite
+        fields = ['book', 'created_at']
 
 
 class FavoriteSerializer(serializers.ModelSerializer):
@@ -12,6 +20,4 @@ class FavoriteSerializer(serializers.ModelSerializer):
         read_only_fields = ['created_at']
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data['book'] = BookSerializer(instance.book).data
-        return data
+        return FavoriteReadSerializer(instance).data

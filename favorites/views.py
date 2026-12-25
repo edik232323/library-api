@@ -1,11 +1,17 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .models import Favorite
-from .serializers import FavoriteSerializer
+from .serializers import FavoriteReadSerializer, FavoriteSerializer
 
 
+@extend_schema_view(
+    get=extend_schema(responses=FavoriteReadSerializer(many=True)),
+    post=extend_schema(responses={200: FavoriteReadSerializer, 201: FavoriteReadSerializer}),
+    delete=extend_schema(operation_id='favorites_clear', responses={204: None}),
+)
 class FavoriteListView(generics.ListCreateAPIView):
     serializer_class = FavoriteSerializer
     permission_classes = [IsAuthenticated]
@@ -33,6 +39,7 @@ class FavoriteListView(generics.ListCreateAPIView):
 
 
 class FavoriteDeleteView(generics.DestroyAPIView):
+    serializer_class = FavoriteSerializer
     permission_classes = [IsAuthenticated]
     lookup_field = 'book_id'
 

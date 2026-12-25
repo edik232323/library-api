@@ -24,6 +24,15 @@ class AuthorSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class BookReadSerializer(serializers.ModelSerializer):
+    authors = AuthorSerializer(many=True)
+    genres = GenreSerializer(many=True)
+
+    class Meta:
+        model = Book
+        fields = ['id', 'title', 'summary', 'isbn', 'authors', 'genres', 'publication_date', 'created_at']
+
+
 class BookSerializer(serializers.ModelSerializer):
     class Meta:
         model = Book
@@ -44,7 +53,4 @@ class BookSerializer(serializers.ModelSerializer):
         return value
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data['authors'] = AuthorSerializer(instance.authors.all(), many=True).data
-        data['genres'] = GenreSerializer(instance.genres.all(), many=True).data
-        return data
+        return BookReadSerializer(instance).data

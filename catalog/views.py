@@ -1,13 +1,14 @@
 from django.db.models import OuterRef, Subquery, Value
 from django.db.models.functions import Concat
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status, viewsets
 from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 
 from .filters import BookFilter, BookOrderingFilter
 from .models import Author, Book, Genre
-from .serializers import AuthorSerializer, BookSerializer, GenreSerializer
+from .serializers import AuthorSerializer, BookReadSerializer, BookSerializer, GenreSerializer
 
 
 class GenreViewSet(viewsets.ReadOnlyModelViewSet):
@@ -26,6 +27,13 @@ class AuthorViewSet(viewsets.ModelViewSet):
         return super().destroy(request, *args, **kwargs)
 
 
+@extend_schema_view(
+    list=extend_schema(responses=BookReadSerializer(many=True)),
+    retrieve=extend_schema(responses=BookReadSerializer),
+    create=extend_schema(responses={201: BookReadSerializer}),
+    update=extend_schema(responses=BookReadSerializer),
+    partial_update=extend_schema(responses=BookReadSerializer),
+)
 class BookViewSet(viewsets.ModelViewSet):
     serializer_class = BookSerializer
     filter_backends = [DjangoFilterBackend, SearchFilter, BookOrderingFilter]
