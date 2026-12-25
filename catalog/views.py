@@ -1,6 +1,11 @@
+from django.db.models import OuterRef, Subquery, Value
+from django.db.models.functions import Concat
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
+from rest_framework.filters import SearchFilter
 from rest_framework.response import Response
 
+from .filters import BookFilter, BookOrderingFilter
 from .models import Author, Book, Genre
 from .serializers import AuthorSerializer, BookSerializer, GenreSerializer
 
@@ -22,5 +27,21 @@ class AuthorViewSet(viewsets.ModelViewSet):
 
 
 class BookViewSet(viewsets.ModelViewSet):
-    queryset = Book.objects.prefetch_related('authors', 'genres')
     serializer_class = BookSerializer
+    filter_backends = [DjangoFilterBackend, SearchFilter, BookOrderingFilter]
+    filterset_class = BookFilter
+    search_fields = ['title', 'authors__last_name']
+    ordering_fields = ['publication_date', 'author', 'genre']
+
+    def get_queryset(self):
+        first_author = (
+            Author.objects.filter(books=OuterRef('pk'))
+            .annotate(full_name=Concat('last_name', Value(' '), 'first_name'))
+            .order_by('full_name')
+            .values('full_name')[:1]
+        )
+        first_genre = Genre.objects.filter(books=OuterRef('pk')).order_by('name').values('name')[:1]
+        return Book.objects.annotate(
+            author=Subquery(first_author),
+            genre=Subquery(first_genre),
+        ).prefetch_related('authors', 'genres')
